@@ -1387,12 +1387,13 @@
         window.addEventListener("resize", safeLayout);
         window.visualViewport?.addEventListener("resize", safeLayout);
 
-        async function showScene() {
+        function showScene() {
           layout();
-          try { await document.fonts.ready; } catch {}
-          withoutTransitions(layout);
           body.classList.add("ready", "waiting");
           window.requestAnimationFrame(() => window.requestAnimationFrame(arrive));
+          document.fonts.ready
+            .then(() => withoutTransitions(layout))
+            .catch(() => {});
         }
 
         setUpCalendar();
