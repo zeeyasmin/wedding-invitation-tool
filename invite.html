@@ -282,9 +282,7 @@
         pointer-events: none;
       }
 
-      .top .front {
-        border-radius: var(--radius) var(--radius) 0 0;
-      }
+
 
       .top .slice {
         top: 0;
@@ -294,9 +292,7 @@
         top: calc(-1 * var(--strip-h));
       }
 
-      .bottom .front {
-        border-radius: 0 0 var(--radius) var(--radius);
-      }
+
 
       .bottom .slice {
         top: calc(-2 * var(--strip-h));
@@ -307,13 +303,14 @@
         position: absolute;
         z-index: 1;
         inset: 0;
-        border-radius: inherit;
+        border-radius: 0 0 var(--radius) var(--radius);
         background: linear-gradient(rgb(0 0 0 / 34%), rgb(0 0 0 / 20%));
         content: "";
         transition: opacity calc(2200ms * var(--t)) cubic-bezier(0.4, 0, 0.2, 1);
       }
 
       .top .front::after {
+        border-radius: var(--radius) var(--radius) 0 0;
         background: linear-gradient(rgb(0 0 0 / 20%), rgb(0 0 0 / 34%));
       }
 
@@ -713,7 +710,6 @@
         position: absolute;
         inset: 0;
         transform-style: preserve-3d;
-        transition: opacity calc(500ms * var(--t)) ease calc(120ms * var(--t));
       }
 
       .flat-on .renderer {
@@ -724,8 +720,8 @@
       }
 
       .flat-on .fold {
-        opacity: 0;
-        pointer-events: none;
+        visibility: hidden;
+        transition: visibility 0s linear calc(420ms * var(--t));
       }
 
       .done .cta {
