@@ -1107,7 +1107,10 @@
 
         function layout() {
           const vw = window.innerWidth;
-          const vh = window.innerHeight;
+          const measuredVh = window.visualViewport?.height || window.innerHeight;
+          // Phones commonly sit at viewport aspect ratios ~1.6-2.1; if we see much flatter,
+          // the dynamic chrome probably hasn't settled, so assume a reasonable portrait height.
+          const vh = Math.max(measuredVh, Math.min(window.innerHeight, vw * 1.6));
           const linkWidth = ["calendar-toggle", "replay"]
             .reduce((total, id) => total + document.getElementById(id).getBoundingClientRect().width, 12);
           const linksWrap = linkWidth > vw - 24;
@@ -1115,7 +1118,10 @@
           ctaSpace = poster ? 0 : 166 + (RSVP_PASSWORD ? 44 : 0) + (linksWrap ? 44 : 0);
           const cardW = poster
             ? (vh - 96) * CARD_W / CARD_H
-            : Math.min(CARD_W, vw - 32, (vh - ctaSpace - 32) * CARD_W / CARD_H);
+            : Math.max(
+                envW * 1.02,
+                Math.min(CARD_W, vw - 32, (vh - ctaSpace - 32) * CARD_W / CARD_H)
+              );
           const cardH = cardW * CARD_H / CARD_W;
           const stripH = cardH / 3;
           const envW = poster ? Math.min(vw * 0.8, (vh - 130) * 1.75) : Math.min(520, vw * 0.86);
@@ -1318,6 +1324,7 @@
 
         function begin() {
           if (started) return;
+          withoutTransitions(layout);
           started = true;
           body.classList.remove("waiting");
           setTapLabel(text.skip);
@@ -1378,6 +1385,7 @@
           withoutTransitions(layout);
         }
         window.addEventListener("resize", safeLayout);
+        window.visualViewport?.addEventListener("resize", safeLayout);
 
         async function showScene() {
           layout();
