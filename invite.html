@@ -157,6 +157,14 @@
         text-wrap: balance;
       }
 
+      .guest-name.one-line {
+        white-space: nowrap;
+      }
+
+      .guest-name .word {
+        white-space: nowrap;
+      }
+
       .flap {
         position: absolute;
         top: 0;
@@ -355,10 +363,37 @@
         height: var(--card-h);
         border: 0;
         background: transparent;
-        filter: drop-shadow(0 2px 4px rgb(39 37 34 / 14%)) drop-shadow(0 16px 26px rgb(39 37 34 / 16%));
         opacity: 0;
         pointer-events: none;
-        transform: translate(-50%, -50%) translateY(var(--final-y));
+        transform: translate(-50%, -50%) translateY(var(--final-y)) perspective(1400px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+      }
+
+      .card-shadow,
+      .sheen {
+        width: var(--card-w);
+        height: var(--card-h);
+        border-radius: var(--radius);
+        pointer-events: none;
+        transform: translate(-50%, -50%) translateY(var(--final-y)) perspective(1400px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+      }
+
+      .card-shadow {
+        z-index: 5;
+        box-shadow: 0 2px 4px rgb(39 37 34 / 14%), 0 16px 26px rgb(39 37 34 / 16%);
+      }
+
+      .sheen {
+        z-index: 7;
+        background: radial-gradient(circle at var(--glare-x, 50%) var(--glare-y, 30%), rgb(255 255 255 / 30%), transparent 60%);
+        mix-blend-mode: soft-light;
+        opacity: var(--glare, 0);
+      }
+
+      body:not(.flat-on):not(.fallback) .card-shadow,
+      body:not(.flat-on) .sheen,
+      .poster .card-shadow,
+      .poster .sheen {
+        display: none;
       }
 
       .cta {
@@ -657,6 +692,10 @@
         display: none;
       }
 
+      body.done {
+        touch-action: pinch-zoom;
+      }
+
       .fallback .env-back,
       .fallback .pocket,
       .fallback .flap-wrap,
@@ -674,20 +713,27 @@
       .poster .tap,
       .poster .cta,
       .poster .letter,
-      .poster .env-front {
+      .poster .env-front,
+      .poster .renderer {
         display: none;
       }
 
       .poster .env-back,
       .poster .pocket,
       .poster .flap-wrap {
-        transform: translate(-50%, -50%) translate(-215px, 36px) rotate(-6deg);
+        transform: translate(-50%, -50%) translateY(-8px);
       }
 
-      .poster .renderer {
-        z-index: 6;
-        opacity: 1;
-        transform: translate(-50%, -50%) translate(225px, 0) rotate(3.5deg);
+      body.poster {
+        background:
+          radial-gradient(ellipse at 50% 45%, rgb(255 255 255 / 10%), transparent 70%),
+          var(--card-color);
+      }
+
+      .poster .env-back {
+        filter:
+          drop-shadow(0 3px 5px rgb(39 37 34 / 16%))
+          drop-shadow(0 22px 34px rgb(39 37 34 / 20%));
       }
 
       .instant,
@@ -841,6 +887,8 @@
         <div class="guest-name" id="guest-name"></div>
       </div>
       <iframe class="renderer" id="renderer" title="Wedding invitation for Zahra and Ejnar" tabindex="-1"></iframe>
+      <div class="card-shadow" aria-hidden="true"></div>
+      <div class="sheen" aria-hidden="true"></div>
       <div class="cta" id="cta">
         <a class="button primary" id="rsvp" href="https://ejnar-zahra.minted.us/rsvp" target="_blank" rel="noopener">
           <span id="rsvp-label">RSVP</span>
@@ -930,7 +978,15 @@
         }
         if (poster) body.classList.add("poster");
         if (hasFront) {
-          document.getElementById("guest-name").textContent = guest;
+          const nameText = document.createElement("span");
+          guest.split(/\s+/).forEach((word, index) => {
+            if (index) nameText.append(" ");
+            const span = document.createElement("span");
+            span.className = "word";
+            span.textContent = word;
+            nameText.append(span);
+          });
+          document.getElementById("guest-name").append(nameText);
           body.classList.add("front-side");
           root.style.setProperty("--env-turn", "180deg");
         }
@@ -1051,7 +1107,7 @@
             : Math.min(CARD_W, vw - 32, (vh - ctaSpace - 32) * CARD_W / CARD_H);
           const cardH = cardW * CARD_H / CARD_W;
           const stripH = cardH / 3;
-          const envW = poster ? 470 : Math.min(520, vw * 0.86);
+          const envW = poster ? Math.min(vw * 0.8, (vh - 130) * 1.75) : Math.min(520, vw * 0.86);
           const envH = envW / 1.75;
           const flapH = envH * 0.56;
           const scale = Math.min(1, envW * 0.84 / cardW);
@@ -1074,6 +1130,7 @@
           root.style.setProperty("--strip-h", `${stripH}px`);
           root.style.setProperty("--radius", `${cardRadius * cardW / CARD_W}px`);
           root.style.setProperty("--env-w", `${envW}px`);
+          document.querySelector("#grain feTurbulence").setAttribute("baseFrequency", String(1.8 * Math.max(1, envW / 520)));
           root.style.setProperty("--env-h", `${envH}px`);
           root.style.setProperty("--rise", `${riseLocal}px`);
           root.style.setProperty("--final-y", `${poster ? 0 : finalY}px`);
@@ -1085,9 +1142,21 @@
         function fitGuestName() {
           const name = document.getElementById("guest-name");
           if (!hasFront) return;
+          const overflows = () => name.scrollHeight > name.clientHeight || name.scrollWidth > name.clientWidth;
           name.style.fontSize = "";
-          let size = parseFloat(getComputedStyle(name).fontSize);
-          while ((name.scrollHeight > name.clientHeight || name.scrollWidth > name.clientWidth) && size > 10) {
+          name.classList.add("one-line");
+          const base = parseFloat(getComputedStyle(name).fontSize);
+          let size = base;
+          while (overflows() && size > base * 0.75) {
+            size -= 1;
+            name.style.fontSize = `${size}px`;
+          }
+          if (!overflows()) return;
+          name.classList.remove("one-line");
+          size = Math.round(base * 0.85);
+          name.style.fontSize = `${size}px`;
+          const lines = () => Math.round(name.firstElementChild.getBoundingClientRect().height / (size * 1.15));
+          while ((overflows() || lines() > 2) && size > 10) {
             size -= 1;
             name.style.fontSize = `${size}px`;
           }
@@ -1126,6 +1195,7 @@
         }
 
         function reset() {
+          setTiltTarget(0, 0);
           timers.splice(0).forEach(window.clearTimeout);
           withoutTransitions(() => {
             body.classList.remove(...PHASE_CLASSES);
@@ -1169,6 +1239,71 @@
           later(lead + 4550, () => body.classList.add("unfold-bottom"));
           later(lead + 6100, () => body.classList.add("flat-on", "done"));
         }
+
+        const MAX_TILT = 6;
+        const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+        const tilt = { x: 0, y: 0, targetX: 0, targetY: 0, frame: 0 };
+
+        function tiltEnabled() {
+          return body.classList.contains("done") && !poster && !reducedMotion.matches;
+        }
+
+        function setTiltTarget(x, y) {
+          tilt.targetX = x;
+          tilt.targetY = y;
+          if (!tilt.frame) tilt.frame = window.requestAnimationFrame(stepTilt);
+        }
+
+        function stepTilt() {
+          tilt.frame = 0;
+          if (!tiltEnabled()) tilt.targetX = tilt.targetY = 0;
+          tilt.x += (tilt.targetX - tilt.x) * 0.12;
+          tilt.y += (tilt.targetY - tilt.y) * 0.12;
+          const settled = Math.abs(tilt.targetX - tilt.x) < 0.01 && Math.abs(tilt.targetY - tilt.y) < 0.01;
+          if (settled) {
+            tilt.x = tilt.targetX;
+            tilt.y = tilt.targetY;
+          }
+          root.style.setProperty("--tilt-x", `${tilt.x.toFixed(3)}deg`);
+          root.style.setProperty("--tilt-y", `${tilt.y.toFixed(3)}deg`);
+          root.style.setProperty("--glare-x", `${50 + tilt.y * 7}%`);
+          root.style.setProperty("--glare-y", `${30 - tilt.x * 7}%`);
+          root.style.setProperty("--glare", String(Math.min(1, Math.hypot(tilt.x, tilt.y) / MAX_TILT)));
+          if (!settled) tilt.frame = window.requestAnimationFrame(stepTilt);
+        }
+
+        function tiltToward(event) {
+          const rect = renderer.getBoundingClientRect();
+          const x = (event.clientX - rect.left) / rect.width * 2 - 1;
+          const y = (event.clientY - rect.top) / rect.height * 2 - 1;
+          if (Math.abs(x) > 1 || Math.abs(y) > 1) return false;
+          setTiltTarget(-y * MAX_TILT, x * MAX_TILT);
+          return true;
+        }
+
+        let pressing = false;
+        let releaseTimer = 0;
+        window.addEventListener("pointermove", (event) => {
+          if (!tiltEnabled()) return;
+          if (event.pointerType === "mouse") {
+            if (!tiltToward(event)) setTiltTarget(0, 0);
+          } else if (pressing) {
+            tiltToward(event);
+          }
+        });
+        window.addEventListener("pointerdown", (event) => {
+          if (event.pointerType === "mouse" || !tiltEnabled() || event.target.closest?.(".cta")) return;
+          window.clearTimeout(releaseTimer);
+          pressing = tiltToward(event);
+        });
+        const releaseTilt = () => {
+          if (!pressing) return;
+          pressing = false;
+          releaseTimer = window.setTimeout(() => setTiltTarget(0, 0), 250);
+        };
+        window.addEventListener("pointerup", releaseTilt);
+        window.addEventListener("pointercancel", releaseTilt);
+        document.documentElement.addEventListener("pointerleave", () => setTiltTarget(0, 0));
 
         function begin() {
           if (started) return;
