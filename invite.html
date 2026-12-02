@@ -1116,7 +1116,7 @@
             .reduce((total, id) => total + document.getElementById(id).getBoundingClientRect().width, 12);
           const linksWrap = linkWidth > vw - 24;
           body.classList.toggle("links-stacked", linksWrap);
-          ctaSpace = poster ? 0 : 166 + (RSVP_PASSWORD ? 44 : 0) + (linksWrap ? 44 : 0);
+          ctaSpace = poster ? 0 : 166 + (RSVP_PASSWORD ? 44 : 0) + (linksWrap ? 44 : 0) + 50;
           const envW = poster ? Math.min(vw * 0.8, (vh - 130) * 1.75) : Math.min(520, vw * 0.86);
           const envH = envW / 1.75;
           const cardW = poster
