@@ -112,6 +112,10 @@
         transition:
           transform calc(var(--env-ms, 900ms) * var(--t)) var(--env-ease, cubic-bezier(0.25, 0.1, 0.25, 1)),
           opacity calc(700ms * var(--t)) ease;
+      }
+
+      .flap-wrap,
+      .pocket {
         will-change: transform;
       }
 
@@ -329,6 +333,13 @@
       .face.back .grain {
         position: absolute;
         inset: 0;
+        pointer-events: none;
+      }
+
+      @media (max-width: 500px) {
+        .face.back .grain {
+          display: none;
+        }
       }
 
       /* Paper back of the folded card: a soft highlight along the fold, shade toward the loose edge. */
@@ -386,8 +397,7 @@
 
       .sheen {
         z-index: 7;
-        background: radial-gradient(circle at var(--glare-x, 50%) var(--glare-y, 30%), rgb(255 255 255 / 14%), transparent 70%);
-        mix-blend-mode: soft-light;
+        background: radial-gradient(circle at var(--glare-x, 50%) var(--glare-y, 30%), rgb(255 253 246 / 10%), transparent 72%);
         opacity: var(--glare, 0);
         transition: opacity calc(400ms * var(--t)) ease;
       }
@@ -680,13 +690,14 @@
         position: absolute;
         inset: 0;
         transform-style: preserve-3d;
-        transition: opacity calc(380ms * var(--t)) ease;
+        transition: opacity calc(500ms * var(--t)) ease calc(120ms * var(--t));
       }
 
       .flat-on .renderer {
         z-index: 6;
         opacity: 1;
-        transition: opacity calc(500ms * var(--t)) ease calc(360ms * var(--t));
+        transition: opacity calc(380ms * var(--t)) ease;
+        will-change: opacity;
       }
 
       .flat-on .fold {
