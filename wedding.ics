@@ -1,0 +1,16 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Zahra and Ejnar//Wedding//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:zahra-ejnar-wedding-20270313@zeeyasmin.github.io
+DTSTAMP:20261202T000000Z
+DTSTART:20270313T210000Z
+DTEND:20270314T030000Z
+SUMMARY:Zahra & Ejnar's Wedding
+LOCATION:Longwood\, Florida
+DESCRIPTION:RSVP: https://ejnar-zahra.minted.us/rsvp
+URL:https://ejnar-zahra.minted.us/rsvp
+END:VEVENT
+END:VCALENDAR
