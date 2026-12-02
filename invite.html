@@ -1116,6 +1116,8 @@
           const linksWrap = linkWidth > vw - 24;
           body.classList.toggle("links-stacked", linksWrap);
           ctaSpace = poster ? 0 : 166 + (RSVP_PASSWORD ? 44 : 0) + (linksWrap ? 44 : 0);
+          const envW = poster ? Math.min(vw * 0.8, (vh - 130) * 1.75) : Math.min(520, vw * 0.86);
+          const envH = envW / 1.75;
           const cardW = poster
             ? (vh - 96) * CARD_W / CARD_H
             : Math.max(
@@ -1124,8 +1126,6 @@
               );
           const cardH = cardW * CARD_H / CARD_W;
           const stripH = cardH / 3;
-          const envW = poster ? Math.min(vw * 0.8, (vh - 130) * 1.75) : Math.min(520, vw * 0.86);
-          const envH = envW / 1.75;
           const flapH = envH * 0.56;
           const scale = Math.min(1, envW * 0.84 / cardW);
           const letterH = stripH * scale;
