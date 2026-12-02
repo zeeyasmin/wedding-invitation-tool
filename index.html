@@ -1332,12 +1332,12 @@
         const base = window.location.protocol === "file:" && !local
           ? "https://zeeyasmin.github.io/wedding-invitation-tool/"
           : window.location.href;
-        const shareUrl = new URL(page === "invite" ? "invite.html" : base, base);
+        const invitePage = lang === "es" ? "boda.html" : "invite.html";
+        const shareUrl = new URL(page === "invite" ? invitePage : base, base);
         shareUrl.search = "";
         shareUrl.hash = "";
         const settings = encoded === undefined ? await encodedSettings() : encoded;
         if (settings) shareUrl.searchParams.set("s", settings);
-        if (page === "invite" && lang === "es") shareUrl.searchParams.set("lang", "es");
         if (page === "invite" && guest) shareUrl.searchParams.set("to", guest.slice(0, 120));
         if (page === "invite" && rsvpPassword()) shareUrl.searchParams.set("k", scramblePassword(rsvpPassword()));
         return shareUrl.toString();

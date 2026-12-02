@@ -112,6 +112,7 @@
         transition:
           transform calc(var(--env-ms, 900ms) * var(--t)) var(--env-ease, cubic-bezier(0.25, 0.1, 0.25, 1)),
           opacity calc(700ms * var(--t)) ease;
+        will-change: transform;
       }
 
       .env-back {
@@ -173,7 +174,9 @@
         height: 56%;
         transform-origin: 50% 0;
         transform-style: preserve-3d;
+        transform: rotateX(0deg);
         transition: transform calc(1400ms * var(--t)) cubic-bezier(0.45, 0, 0.25, 1);
+        will-change: transform;
       }
 
       .flap-face {
@@ -223,12 +226,6 @@
         transform: translateY(var(--rise));
       }
 
-      .fold {
-        position: absolute;
-        inset: 0;
-        transform-style: preserve-3d;
-      }
-
       .panel {
         position: absolute;
         left: 0;
@@ -236,16 +233,17 @@
         height: 100%;
         transform-style: preserve-3d;
         transition: transform calc(1500ms * var(--t)) cubic-bezier(0.45, 0.05, 0.25, 1);
+        will-change: transform;
       }
 
       .panel::before {
         position: absolute;
         inset: 0;
-        box-shadow: 0 2px 5px rgb(39 37 34 / 12%), 0 18px 36px rgb(39 37 34 / 16%);
+        box-shadow: 0 2px 5px rgb(39 37 34 / 10%), 0 14px 30px rgb(39 37 34 / 14%);
         content: "";
         opacity: 0;
         transform: translateZ(-1px);
-        transition: opacity calc(800ms * var(--t)) ease;
+        transition: opacity calc(1600ms * var(--t)) cubic-bezier(0.4, 0, 0.2, 1);
       }
 
       .panel.top::before {
@@ -315,9 +313,13 @@
         z-index: 1;
         inset: 0;
         border-radius: inherit;
-        background: rgb(0 0 0 / 28%);
+        background: linear-gradient(rgb(0 0 0 / 34%), rgb(0 0 0 / 20%));
         content: "";
-        transition: opacity calc(1500ms * var(--t)) ease;
+        transition: opacity calc(2200ms * var(--t)) cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .top .front::after {
+        background: linear-gradient(rgb(0 0 0 / 20%), rgb(0 0 0 / 34%));
       }
 
       .face.back {
@@ -673,13 +675,22 @@
         opacity: 0;
       }
 
+      .fold {
+        position: absolute;
+        inset: 0;
+        transform-style: preserve-3d;
+        transition: opacity calc(600ms * var(--t)) ease;
+      }
+
       .flat-on .renderer {
         z-index: 6;
         opacity: 1;
+        transition: opacity calc(500ms * var(--t)) ease calc(100ms * var(--t));
       }
 
       .flat-on .fold {
-        visibility: hidden;
+        opacity: 0;
+        pointer-events: none;
       }
 
       .done .cta {
@@ -1362,13 +1373,18 @@
           menu.hidden = !menu.hidden;
           event.currentTarget.setAttribute("aria-expanded", String(!menu.hidden));
         });
-        window.addEventListener("resize", () => withoutTransitions(layout));
+        function safeLayout() {
+          if (started && !body.classList.contains("done")) return;
+          withoutTransitions(layout);
+        }
+        window.addEventListener("resize", safeLayout);
 
-        function showScene() {
+        async function showScene() {
           layout();
+          try { await document.fonts.ready; } catch {}
+          withoutTransitions(layout);
           body.classList.add("ready", "waiting");
           window.requestAnimationFrame(() => window.requestAnimationFrame(arrive));
-          document.fonts.ready.then(() => withoutTransitions(layout));
         }
 
         setUpCalendar();
