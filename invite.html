@@ -237,7 +237,6 @@
         box-shadow: 0 2px 5px rgb(39 37 34 / 10%), 0 14px 30px rgb(39 37 34 / 14%);
         content: "";
         opacity: 0;
-        backface-visibility: hidden;
         transform: translateZ(-1px);
         transition: opacity calc(1600ms * var(--t)) cubic-bezier(0.4, 0, 0.2, 1);
       }
@@ -692,6 +691,22 @@
       .unfold-top .panel.top::before,
       .unfold-bottom .panel.bottom::before {
         opacity: 1;
+      }
+
+      .panel.top .front,
+      .panel.bottom .front,
+      .panel.top::before,
+      .panel.bottom::before,
+      .top-open .panel.top .back,
+      .bottom-open .panel.bottom .back {
+        visibility: hidden;
+      }
+
+      .top-open .panel.top .front,
+      .bottom-open .panel.bottom .front,
+      .top-open .panel.top::before,
+      .bottom-open .panel.bottom::before {
+        visibility: inherit;
       }
 
       .unfold-top .panel.top {
@@ -1234,7 +1249,7 @@
           root.style.setProperty("--letter-s", String(letterS));
         }
 
-        const PHASE_CLASSES = ["open", "flap-behind", "rising", "reveal", "unfold-top", "unfold-bottom", "flat-on", "done"];
+        const PHASE_CLASSES = ["open", "flap-behind", "rising", "reveal", "unfold-top", "top-open", "unfold-bottom", "bottom-open", "flat-on", "done"];
 
         function later(ms, fn) {
           timers.push(window.setTimeout(fn, ms * timeScale));
@@ -1298,7 +1313,9 @@
             applyPhase("final");
           });
           later(lead + 3800, () => body.classList.add("unfold-top"));
+          later(lead + 4370, () => body.classList.add("top-open"));
           later(lead + 4550, () => body.classList.add("unfold-bottom"));
+          later(lead + 5120, () => body.classList.add("bottom-open"));
           later(lead + 6100, () => body.classList.add("flat-on", "done"));
         }
 
