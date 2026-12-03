@@ -237,6 +237,7 @@
         box-shadow: 0 2px 5px rgb(39 37 34 / 10%), 0 14px 30px rgb(39 37 34 / 14%);
         content: "";
         opacity: 0;
+        backface-visibility: hidden;
         transform: translateZ(-1px);
         transition: opacity calc(1600ms * var(--t)) cubic-bezier(0.4, 0, 0.2, 1);
       }
@@ -694,11 +695,11 @@
       }
 
       .unfold-top .panel.top {
-        transform: translateZ(0) rotateX(0deg);
+        transform: translateZ(2px) rotateX(0deg);
       }
 
       .unfold-bottom .panel.bottom {
-        transform: translateZ(0) rotateX(0deg);
+        transform: translateZ(1px) rotateX(0deg);
       }
 
       .unfold-top .top .front::after,
